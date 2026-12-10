@@ -1,11 +1,22 @@
 :root {
-  color-scheme: light;
-  --paper: #f7f5ee;
-  --ink: #172923;
-  --muted: #4a6056;
-  --green: #164b3c;
-  --line: #cdd7cb;
+  color-scheme: light dark;
+  --paper: light-dark(#f7f5ee, #151d19);
+  --ink: light-dark(#172923, #f3f5ec);
+  --muted: light-dark(#4a6056, #aebfb4);
+  --green: light-dark(#164b3c, #a6dfc3);
+  --line: light-dark(#cdd7cb, #465b51);
+  --card: light-dark(#fffdf8, #202c25);
+  --ticket: light-dark(#e7eee2, #283c30);
+  --primary: light-dark(#164b3c, #a6dfc3);
+  --primary-hover: light-dark(#0c362a, #c0edd6);
+  --primary-text: light-dark(#fff, #142d22);
+  --subtle: light-dark(#e6eee8, #314738);
+  --subtle-text: light-dark(#355348, #b9d1c1);
+  --taken: light-dark(#7a4226, #f2b690);
 }
+
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 
@@ -28,6 +39,18 @@ body {
 }
 .topbar a { color: var(--green); font-weight: 650; text-underline-offset: .24em; }
 .topbar .wordmark { font: bold 1.65rem Georgia, serif; letter-spacing: -.055em; text-decoration: none; }
+.topbar-actions { display: flex; align-items: center; gap: .75rem; }
+.topbar-actions a { font-size: .9rem; }
+.topbar .theme-toggle {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+.topbar .theme-toggle:hover:enabled { background: var(--subtle); }
 
 .booking-layout { display: grid; align-items: center; gap: 2rem; padding-block: clamp(2.5rem, 8vw, 7rem); }
 .context, .studio { color: var(--green); font-size: .85rem; font-weight: 700; }
@@ -45,11 +68,11 @@ h1 {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1.5rem;
-  background: #fffdf8;
-  box-shadow: 0 1.25rem 3.5rem -2rem #213e34;
+  background: var(--card);
+  box-shadow: 0 1.25rem 3.5rem -2rem light-dark(#213e34, #000);
 }
 .appointment p { margin: 0; }
-.appointment-main { padding: clamp(1.35rem, 5vw, 2.4rem); background: #e7eee2; }
+.appointment-main { padding: clamp(1.35rem, 5vw, 2.4rem); background: var(--ticket); }
 .service { padding-top: .2rem; font-size: 1.3rem; font-weight: 680; }
 .time {
   padding-top: .65rem;
@@ -60,11 +83,11 @@ h1 {
 .time span { font: 700 .31em system-ui, sans-serif; letter-spacing: -.03em; }
 .details { padding-top: .85rem; color: var(--muted); }
 .details span { margin-inline: .25rem; }
-.appointment-action { display: grid; gap: .9rem; padding: 1.25rem clamp(1.35rem, 5vw, 2.4rem); border-top: 1px dashed #9cad9d; }
+.appointment-action { display: grid; gap: .9rem; padding: 1.25rem clamp(1.35rem, 5vw, 2.4rem); border-top: 1px dashed var(--line); }
 .status { color: var(--muted); font-size: .9rem; font-weight: 620; }
 .status:empty { display: none; }
 .status[data-state=available], .status[data-state=booked] { color: var(--green); }
-.status[data-state=taken] { color: #7a4226; }
+.status[data-state=taken] { color: var(--taken); }
 .demo-note { margin: 0; padding-block: 1rem 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 
 button {
@@ -73,21 +96,32 @@ button {
   padding: .8rem 1rem;
   border: 1px solid transparent;
   border-radius: .75rem;
-  background: var(--green);
-  color: #fff;
+  background: var(--primary);
+  color: var(--primary-text);
   font: inherit;
   font-weight: 680;
   cursor: pointer;
 }
-button:hover:enabled { background: #0c362a; }
-button:disabled { background: #e6eee8; color: #355348; cursor: default; }
+button:hover:enabled { background: var(--primary-hover); }
+button:disabled { background: var(--subtle); color: var(--subtle-text); cursor: default; }
 .secondary-button { border-color: var(--line); background: transparent; color: var(--green); }
-.secondary-button:hover:enabled { background: #edf2e8; }
-:is(a, button, input):focus-visible { outline: 3px solid #33724c; outline-offset: 3px; }
+.secondary-button:hover:enabled { background: var(--subtle); }
+:is(a, button, input):focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 form { display: grid; gap: .85rem; }
 form label { display: grid; gap: .35rem; font-weight: 650; }
 form input { width: 100%; padding: .65rem; border: 1px solid #718479; border-radius: .55rem; font: inherit; }
 
 @media (min-width: 48rem) {
   .booking-layout { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(2rem, 6vw, 6rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .appointment { animation: settle 320ms ease-out both; }
+  .state-text { display: inline-block; animation: settle 180ms ease-out both; }
+  button { transition: background-color 140ms ease, color 140ms ease; }
+}
+
+@keyframes settle {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }

@@ -2,8 +2,8 @@
 
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { supabase } from "../supabase";
+import Topbar from "../topbar";
 
 export default function OperatorPage() {
   const [signedIn, setSignedIn] = useState(false);
@@ -43,7 +43,7 @@ export default function OperatorPage() {
 
   return (
     <main className="shell">
-      <header className="topbar"><Link className="wordmark" href="/">Last Seat</Link><Link href="/">Customer view</Link></header>
+      <Topbar operator />
       <section className="booking-layout">
         <div className="intro">
           <p className="context">Studio Verde</p>

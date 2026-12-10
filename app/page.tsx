@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { supabase } from "./supabase";
+import Topbar from "./topbar";
 
 type SlotStatus = "loading" | "available" | "claiming" | "booked" | "taken" | "unavailable";
 
@@ -64,11 +64,11 @@ export default function Home() {
 
   return (
     <main className="shell">
-      <header className="topbar"><Link className="wordmark" href="/">Last Seat</Link><Link href="/operator">Operator</Link></header>
+      <Topbar />
       <section className="booking-layout" aria-labelledby="slot-title">
         <div className="intro">
           <p className="context">Last-minute appointments</p>
-          <h1 id="slot-title">{status === "booked" ? "You're booked." : status === "taken" ? "This spot is taken." : "A spot just opened."}</h1>
+          <h1 id="slot-title"><span key={status === "booked" || status === "taken" ? status : "open"} className="state-text">{status === "booked" ? "You're booked." : status === "taken" ? "This spot is taken." : "A spot just opened."}</span></h1>
           <p className="intro-copy">
             {status === "booked"
               ? "Your haircut at Studio Verde is confirmed."
@@ -86,7 +86,7 @@ export default function Home() {
           </div>
           <div className="appointment-action">
           <p className="status" data-state={status} role="status">
-            {supabase ? messages[status] : "Booking is being set up."}
+            <span key={status} className="state-text">{supabase ? messages[status] : "Booking is being set up."}</span>
           </p>
           {status === "unavailable" ? (
             <button type="button" onClick={() => {
