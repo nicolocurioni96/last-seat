@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import Topbar from "../topbar";
+import Footer from "../footer";
 
 export default function OperatorPage() {
   const [signedIn, setSignedIn] = useState(false);
@@ -65,7 +66,7 @@ export default function OperatorPage() {
 
   return (
     <main className="shell">
-      <Topbar operator />
+      <Topbar />
       <section className="booking-layout">
         <div className="intro">
           <p className="context">Studio Verde</p>
@@ -104,6 +105,7 @@ export default function OperatorPage() {
           </div>
         </article>
       </section>
+      <Footer operator />
     </main>
   );
 }

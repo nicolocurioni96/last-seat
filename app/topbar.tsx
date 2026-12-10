@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 const themeKey = "last-seat-theme";
 
-export default function Topbar({ operator = false }: { operator?: boolean }) {
+export default function Topbar() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(themeKey);
@@ -31,12 +31,9 @@ export default function Topbar({ operator = false }: { operator?: boolean }) {
   return (
     <header className="topbar">
       <Link className="wordmark" href="/">Last Seat</Link>
-      <nav className="topbar-actions" aria-label="Page options">
-        <Link href={operator ? "/" : "/operator"}>{operator ? "Customer view" : "Operator"}</Link>
-        <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Toggle light and dark mode" title="Toggle light and dark mode">
-          <span aria-hidden="true">◐</span>
-        </button>
-      </nav>
+      <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Toggle light and dark mode" title="Toggle light and dark mode">
+        <span aria-hidden="true">◐</span>
+      </button>
     </header>
   );
 }

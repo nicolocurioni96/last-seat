@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import Topbar from "./topbar";
+import Footer from "./footer";
 
 type SlotStatus = "loading" | "available" | "claiming" | "booked" | "taken" | "unavailable";
 
@@ -101,7 +102,7 @@ export default function Home() {
           </div>
         </article>
       </section>
-      <footer className="demo-note">Hackathon demo · Fictional appointment</footer>
+      <Footer />
     </main>
   );
 }
