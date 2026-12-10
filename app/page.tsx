@@ -63,14 +63,31 @@ export default function Home() {
   }
 
   return (
-    <main>
-      <header>Last Seat <Link href="/operator">Operator</Link></header>
-      <section aria-labelledby="slot-title">
-        <h1 id="slot-title">{status === "taken" ? "This spot is taken." : "A spot just opened."}</h1>
-        <article>
-          <p className="service">Haircut · Studio Verde</p>
-          <p className="time"><time dateTime="17:30">5:30 PM</time></p>
-          <p className="details">Today · 30 minutes</p>
+    <main className="shell">
+      <header className="topbar"><Link className="wordmark" href="/">Last Seat</Link><Link href="/operator">Operator</Link></header>
+      <section className="booking-layout" aria-labelledby="slot-title">
+        <div className="intro">
+          <p className="context">Last-minute appointments</p>
+          <h1 id="slot-title">{status === "booked" ? "You're booked." : status === "taken" ? "This spot is taken." : "A spot just opened."}</h1>
+          <p className="intro-copy">
+            {status === "booked"
+              ? "Your haircut at Studio Verde is confirmed."
+              : status === "taken"
+                ? "Someone else claimed this appointment."
+                : "Studio Verde has a last-minute opening for a haircut today."}
+          </p>
+        </div>
+        <article className="appointment" aria-label="Studio Verde haircut">
+          <div className="appointment-main">
+            <p className="studio">Studio Verde</p>
+            <p className="service">Haircut</p>
+            <p className="time"><time dateTime="17:30">5:30 <span>PM</span></time></p>
+            <p className="details">Today <span aria-hidden="true">·</span> 30 minutes</p>
+          </div>
+          <div className="appointment-action">
+          <p className="status" data-state={status} role="status">
+            {supabase ? messages[status] : "Booking is being set up."}
+          </p>
           {status === "unavailable" ? (
             <button type="button" onClick={() => {
               setStatus("loading");
@@ -78,14 +95,13 @@ export default function Home() {
             }}>Try again</button>
           ) : (
             <button type="button" disabled={!supabase || status !== "available"} onClick={claimSlot}>
-              {status === "booked" || status === "taken" ? "Slot claimed" : "Claim this spot"}
+              {status === "booked" ? "Appointment confirmed" : status === "taken" ? "No longer available" : status === "claiming" ? "Claiming…" : "Claim this spot"}
             </button>
           )}
-          <p className="status" role="status">
-            {supabase ? messages[status] : "Booking is being set up."}
-          </p>
+          </div>
         </article>
       </section>
+      <footer className="demo-note">Hackathon demo · Fictional appointment</footer>
     </main>
   );
 }

@@ -42,17 +42,25 @@ export default function OperatorPage() {
   }
 
   return (
-    <main>
-      <header>Last Seat <Link href="/">Customer view</Link></header>
-      <section>
-        <h1>Operator</h1>
-        <article>
-          <p className="service">Haircut · Studio Verde</p>
-          <p className="time"><time dateTime="17:30">5:30 PM</time></p>
+    <main className="shell">
+      <header className="topbar"><Link className="wordmark" href="/">Last Seat</Link><Link href="/">Customer view</Link></header>
+      <section className="booking-layout">
+        <div className="intro">
+          <p className="context">Studio Verde</p>
+          <h1>Manage your opening.</h1>
+          <p className="intro-copy">{signedIn ? "Reopen the appointment to run the demo again." : "Sign in to reopen a claimed appointment."}</p>
+        </div>
+        <article className="appointment">
+          <div className="appointment-main">
+            <p className="studio">Operator access</p>
+            <p className="service">Haircut</p>
+            <p className="time"><time dateTime="17:30">5:30 <span>PM</span></time></p>
+          </div>
+          <div className="appointment-action">
           {signedIn ? (
             <>
               <button type="button" disabled={busy} onClick={reopen}>Open this spot</button>
-              <button type="button" disabled={busy} onClick={async () => {
+              <button className="secondary-button" type="button" disabled={busy} onClick={async () => {
                 const { error } = await supabase!.auth.signOut();
                 setMessage(error ? "Could not sign out. Try again." : "");
               }}>Sign out</button>
@@ -65,6 +73,7 @@ export default function OperatorPage() {
             </form>
           )}
           <p className="status" role="status">{supabase ? message : "Booking is being set up."}</p>
+          </div>
         </article>
       </section>
     </main>
