@@ -6,6 +6,14 @@ import Topbar from "./topbar";
 import Footer from "./footer";
 
 type SlotStatus = "loading" | "available" | "claiming" | "booked" | "taken" | "unavailable";
+type AvailabilityUpdate = { source: "realtime" | "refresh"; time: Date };
+
+const updateTimeFormat = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: true,
+});
 
 const messages: Record<SlotStatus, string> = {
   loading: "Checking availability…",
@@ -19,19 +27,27 @@ const messages: Record<SlotStatus, string> = {
 export default function Home() {
   const [status, setStatus] = useState<SlotStatus>("loading");
   const [retry, setRetry] = useState(0);
+  const [lastUpdate, setLastUpdate] = useState<AvailabilityUpdate | null>(null);
 
   useEffect(() => {
     const client = supabase;
     if (!client) return;
     let active = true;
     let readId = 0;
-    async function readSlot() {
+    let lastClaimed: boolean | undefined;
+    async function readSlot(source: AvailabilityUpdate["source"] = "refresh") {
       const requestId = ++readId;
       const { data, error } = await client!.from("appointment_slots")
         .select("claimed")
         .eq("id", 1)
         .single();
       if (!active || requestId !== readId) return;
+      if (!error && data) {
+        if (lastClaimed !== undefined && lastClaimed !== data.claimed) {
+          setLastUpdate({ source, time: new Date() });
+        }
+        lastClaimed = data.claimed;
+      }
       setStatus((current) => {
         if (current === "claiming" || (current === "booked" && (error || data?.claimed))) return current;
         if (error || !data) return "unavailable";
@@ -41,17 +57,18 @@ export default function Home() {
     const channel = client.channel("last-seat-availability")
       .on("postgres_changes", {
         event: "UPDATE", schema: "public", table: "appointment_slots", filter: "id=eq.1",
-      }, () => { void readSlot(); })
+      }, () => { void readSlot("realtime"); })
       .subscribe((state) => {
         if (state === "SUBSCRIBED") void readSlot();
       });
     void readSlot();
     const refresh = window.setInterval(() => { void readSlot(); }, 3000);
-    window.addEventListener("focus", readSlot);
+    const refreshOnFocus = () => { void readSlot(); };
+    window.addEventListener("focus", refreshOnFocus);
     return () => {
       active = false;
       window.clearInterval(refresh);
-      window.removeEventListener("focus", readSlot);
+      window.removeEventListener("focus", refreshOnFocus);
       void client.removeChannel(channel);
     };
   }, [retry]);
@@ -80,7 +97,12 @@ export default function Home() {
         </div>
         <article className="appointment" aria-label="Studio Verde haircut">
           <div className="appointment-main">
-            <p className="studio">Studio Verde</p>
+            <div className="appointment-heading">
+              <p className="studio">Studio Verde</p>
+              {supabase && status !== "unavailable" && status !== "loading" && (
+                <span className="sync-chip">Auto-updating</span>
+              )}
+            </div>
             <p className="service">Haircut</p>
             <p className="time"><time dateTime="17:30">5:30 <span>PM</span></time></p>
             <p className="details">Today <span aria-hidden="true">·</span> 30 minutes</p>
@@ -98,6 +120,13 @@ export default function Home() {
             <button type="button" disabled={!supabase || status !== "available"} onClick={claimSlot}>
               {status === "booked" ? "Appointment confirmed" : status === "taken" ? "No longer available" : status === "claiming" ? "Claiming…" : "Claim this spot"}
             </button>
+          )}
+          {lastUpdate && status !== "unavailable" && status !== "loading" && (
+            <p className="sync-detail">
+              {lastUpdate.source === "realtime" ? "Supabase Realtime" : "Auto-refresh"}
+              {" · "}
+              <time dateTime={lastUpdate.time.toISOString()}>{updateTimeFormat.format(lastUpdate.time)}</time>
+            </p>
           )}
           </div>
         </article>
