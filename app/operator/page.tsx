@@ -9,6 +9,7 @@ export default function OperatorPage() {
   const [signedIn, setSignedIn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [slot, setSlot] = useState<"available" | "taken" | "checking" | "unknown">("checking");
 
   useEffect(() => {
     const listener = supabase?.auth.onAuthStateChange((_event, session) => {
@@ -16,6 +17,26 @@ export default function OperatorPage() {
     });
     return () => listener?.data.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client || !signedIn || busy) return;
+    let active = true;
+    let requestId = 0;
+    async function readSlot() {
+      const request = ++requestId;
+      const { data, error } = await client!.from("appointment_slots").select("claimed").eq("id", 1).single();
+      if (active && request === requestId) {
+        setSlot(error || !data ? "unknown" : data.claimed ? "taken" : "available");
+      }
+    }
+    void readSlot();
+    const refresh = window.setInterval(() => { void readSlot(); }, 3000);
+    return () => {
+      active = false;
+      window.clearInterval(refresh);
+    };
+  }, [signedIn, busy]);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,6 +56,7 @@ export default function OperatorPage() {
     if (!supabase) return;
     setBusy(true);
     const { data, error } = await supabase.rpc("reopen_demo_slot");
+    if (!error) setSlot("available");
     setMessage(error
       ? error.code === "42501" ? "This account does not have operator access." : "Could not open the spot. Try again."
       : data ? "The 5:30 PM spot is open." : "The 5:30 PM spot is already open.");
@@ -57,22 +79,28 @@ export default function OperatorPage() {
             <p className="time"><time dateTime="17:30">5:30 <span>PM</span></time></p>
           </div>
           <div className="appointment-action">
-          {signedIn ? (
-            <>
-              <button type="button" disabled={busy} onClick={reopen}>Open this spot</button>
-              <button className="secondary-button" type="button" disabled={busy} onClick={async () => {
-                const { error } = await supabase!.auth.signOut();
-                setMessage(error ? "Could not sign out. Try again." : "");
-              }}>Sign out</button>
-            </>
-          ) : (
-            <form onSubmit={signIn}>
-              <label>Email <input type="email" name="email" autoComplete="username" required /></label>
-              <label>Password <input type="password" name="password" autoComplete="current-password" required /></label>
-              <button disabled={busy || !supabase}>Sign in</button>
-            </form>
-          )}
-          <p className="status" role="status">{supabase ? message : "Booking is being set up."}</p>
+            {signedIn ? (
+              <>
+                <p className="status" data-state={slot} role="status">
+                  {slot === "available" ? "Available to customers" : slot === "taken" ? "Claimed by a customer" : slot === "unknown" ? "Could not check availability" : "Checking availability…"}
+                </p>
+                <button type="button" disabled={busy || slot === "available" || slot === "checking"} onClick={reopen}>
+                  {busy ? "Opening…" : slot === "available" ? "Spot is open" : "Open this spot"}
+                </button>
+                <button className="secondary-button" type="button" disabled={busy} onClick={async () => {
+                  const { error } = await supabase!.auth.signOut();
+                  if (!error) setSlot("checking");
+                  setMessage(error ? "Could not sign out. Try again." : "");
+                }}>Sign out</button>
+              </>
+            ) : (
+              <form onSubmit={signIn}>
+                <label>Email <input type="email" name="email" autoComplete="username" required /></label>
+                <label>Password <input type="password" name="password" autoComplete="current-password" required /></label>
+                <button disabled={busy || !supabase}>{busy ? "Signing in…" : "Sign in"}</button>
+              </form>
+            )}
+            <p className="status" role="status">{supabase ? message : "Booking is being set up."}</p>
           </div>
         </article>
       </section>
